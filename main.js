@@ -1,0 +1,30 @@
+var Parser = require("./Parser.js").Parser;
+var Heuristics = require("./Heuristics.js");
+var Samples = require("./Samples.js");
+
+function report(label, buf){
+    var pe = new Parser(buf).parse();
+    console.log("== " + label + " (" + buf.length + " bytes)");
+
+    if (pe === null){
+        console.log("   not a PE file");
+        return;
+    }
+
+    for (var s of pe.sections){
+        console.log("   " + s.name.padEnd(8) + " raw=" + String(s.rawSize).padStart(5) + "  entropy=" + s.entropy.toFixed(2));
+    }
+
+    var result = Heuristics.score(pe);
+    console.log("   score: " + result.score);
+    for (var f of result.findings){
+        console.log("     +" + f.weight + " " + f.rule + ": " + f.detail.join(", "));
+    }
+}
+
+report("benign", Samples.benign_sample());
+report("packed-looking", Samples.packed_sample());
+report("garbage", Samples.random_bytes(256, 9));
+
+// should be a file we reject rather than crash on: truncate a good sample
+report("truncated", Samples.benign_sample().subarray(0, 0x60));
