@@ -54,7 +54,13 @@ class Parser {
         var num_sections = buf.readUInt16LE(coff + 2);
         var opt_size = buf.readUInt16LE(coff + 16);
 
+        var opt = coff + 20;
+        if (opt_size < 2 || opt + opt_size > buf.length){return null}
+        var magic = buf.readUInt16LE(opt);
+        if (magic !== 0x10b && magic !== 0x20b){return null}
+
         var ret = {
+            magic: magic,
             machine: buf.readUInt16LE(coff),
             timestamp: buf.readUInt32LE(coff + 4),
             characteristics: buf.readUInt16LE(coff + 18),
@@ -74,6 +80,10 @@ class Parser {
                 characteristics: buf.readUInt32LE(off + 36)
             };
 
+            // a section claiming to refer to bytes which don't exist isn't empty
+            if (sec.rawSize && (sec.rawOffset < sec_table + num_sections*40 ||
+                sec.rawOffset + sec.rawSize > buf.length)){return null}
+            sec.virtualAddress = buf.readUInt32LE(off+12);
             sec.entropy = this._sectionEntropy(sec);
             ret.sections.push(sec);
         }

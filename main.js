@@ -28,3 +28,5 @@ report("garbage", Samples.random_bytes(256, 9));
 
 // should be a file we reject rather than crash on: truncate a good sample
 report("truncated", Samples.benign_sample().subarray(0, 0x60));
+
+report("missing raw bytes", Samples.benign_sample().subarray(0, 1024));
