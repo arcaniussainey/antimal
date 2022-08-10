@@ -59,6 +59,31 @@ var rules = [
     }
 ];
 
+/*
+    The raw sizes refer to ranges on disk, NOT the ranges in memory.
+    Ie [a,b) overlaps [c,d) iff a < d and c < b.
+    Empty sections don't actually refer to any bytes.
+*/
+rules.push({
+    name: "overlapping raw sections",
+    weight: 2,
+    test: function(pe){
+        var hits = [];
+        for (var i=0; i<pe.sections.length; i++){
+            var a = pe.sections[i];
+            if (!a.rawSize){continue}
+            for (var j=i+1; j<pe.sections.length; j++){
+                var b = pe.sections[j];
+                if (!b.rawSize){continue}
+                if (a.rawOffset < b.rawOffset+b.rawSize && b.rawOffset < a.rawOffset+a.rawSize){
+                    hits.push(a.name + " / " + b.name);
+                }
+            }
+        }
+        return hits;
+    }
+});
+
 function score(pe){
     var total = 0;
     var findings = [];

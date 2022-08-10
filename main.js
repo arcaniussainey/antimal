@@ -30,3 +30,9 @@ report("garbage", Samples.random_bytes(256, 9));
 report("truncated", Samples.benign_sample().subarray(0, 0x60));
 
 report("missing raw bytes", Samples.benign_sample().subarray(0, 1024));
+
+
+var overlap = Samples.benign_sample();
+var table = 0x40 + 24 + 240;
+overlap.writeUInt32LE(overlap.readUInt32LE(table+20),table+40+20);
+report("overlapping sections",overlap);
