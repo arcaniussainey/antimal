@@ -22,6 +22,14 @@ function report(label, buf){
     }
 }
 
+if (process.argv.length > 2){
+    var fs = require('fs');
+    for (var i=2; i<process.argv.length; i++){
+        try {
+            report(process.argv[i],fs.readFileSync(process.argv[i]));
+        } catch (e){console.error(e.message); process.exitCode = 1;}
+    }
+} else {
 report("benign", Samples.benign_sample());
 report("packed-looking", Samples.packed_sample());
 report("garbage", Samples.random_bytes(256, 9));
@@ -36,3 +44,5 @@ var overlap = Samples.benign_sample();
 var table = 0x40 + 24 + 240;
 overlap.writeUInt32LE(overlap.readUInt32LE(table+20),table+40+20);
 report("overlapping sections",overlap);
+
+}

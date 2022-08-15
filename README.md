@@ -26,3 +26,6 @@ The rules in `Heuristics.js` are a list of `{name, weight, test}` objects so add
 - Imports. Which API functions a file pulls in is probably the strongest signal we're not using.
 - Reading real files from disk, and ELF.
 - The optional header beyond its magic number.
+
+
+We can now pass paths to `node main.js` to read the headers from other files. Nothing in the file is executed. An invalid header is distinct from a header which has some odd sections, and the score only pertains to the latter.
